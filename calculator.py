@@ -30,14 +30,18 @@ class Calculator(App):
     }
 
     #expression-input {
-        border: none;
-        background: transparent;
+        border: none !important;
+        background: $background !important;
+        background-tint: transparent !important;
         padding: 0 1;
         margin: 0;
+        height: 1;
     }
 
     #expression-input:focus {
-        border: none;
+        border: none !important;
+        background: $background !important;
+        background-tint: transparent !important;
     }
 
     #button-grid {
@@ -52,8 +56,11 @@ class Calculator(App):
         width: 100%;
         min-width: 6;
         height: 1;
-        border: none;
-        background: transparent;
+        border: none !important;
+        border-top: none !important;
+        border-bottom: none !important;
+        background: $background !important;
+        background-tint: transparent !important;
         color: $text;
         text-style: none;
         margin: 0;
@@ -61,13 +68,22 @@ class Calculator(App):
     }
 
     Button:hover {
-        background: yellow 20%;
+        background: yellow 20% !important;
         color: yellow;
     }
 
     Button:focus {
-        background: transparent;
+        background: $background !important;
+        background-tint: transparent !important;
+        color: $text;
+        text-style: none;
+    }
+
+    Button.-active {
+        background: $background !important;
+        background-tint: transparent !important;
         color: yellow;
+        tint: transparent !important;
     }
 
     .op {
@@ -148,6 +164,8 @@ class Calculator(App):
         elif bid in char_map:
             inp.value += char_map[bid]
 
+        inp.focus()
+
     def action_evaluate(self) -> None:
         self._evaluate()
 
@@ -156,7 +174,8 @@ class Calculator(App):
         self.query_one("#history", Static).update("")
 
     def _evaluate(self) -> None:
-        expr = self.query_one("#expression-input", Input).value.strip()
+        inp = self.query_one("#expression-input", Input)
+        expr = inp.value.strip()
         history = self.query_one("#history", Static)
         if not expr:
             return
@@ -168,6 +187,7 @@ class Calculator(App):
                 result_str = f"{result:.10g}"
             self.last_answer = result_str
             history.update(f" {expr} = {result_str}")
+            inp.value = result_str
         except ZeroDivisionError:
             history.update(" Error: div by zero")
         except Exception:
